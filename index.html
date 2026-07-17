@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🏃 Kho‑Kho Scorekeeper</title>
+    <!-- intro.js CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intro.js@7.2.0/intro.min.css" />
+    <style>
+        /* ---------- RESET & BASE ---------- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            background: #f4f0f0;
+            color: #2a1a1a;
+            padding: 16px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        .app {
+            max-width: 900px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 28px;
+            padding: 24px 20px 32px;
+            box-shadow: 0 12px 40px rgba(40, 0, 0, 0.10);
+            transition: 0.2s;
+        }
+
+        /* ---------- HEADER ---------- */
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            gap: 10px;
+        }
+        .header h1 {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            color: #3b0f0f;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .header h1 span {
+            font-size: 28px;
+        }
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .header-actions button {
+            background: #efe8e8;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #3a1a1a;
+            cursor: pointer;
+            transition: 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .header-actions button:hover {
+            background: #e0d0d0;
+            transform: scale(0.97);
+        }
+        .header-actions .btn-danger {
+            background: #fce8e8;
+            color: #a13030;
+        }
+        .header-actions .btn-danger:hover {
+            background: #f8d0d0;
+        }
+        .header-actions .btn-primary {
+            background: #5a1a1a;
+            color: #fff;
+        }
+        .header-actions .btn-primary:hover {
+            background: #4a0f0f;
+        }
+
+        /* ---------- MATCH SETUP ---------- */
+        .setup-panel {
+            background: #fbf8f8;
+            border-radius: 20px;
+            padding: 20px 22px;
+            margin-bottom: 20px;
+            border: 1px solid #e9dfdf;
+        }
+        .setup-panel h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #4a2a2a;
+            margin-bottom: 12px;
+        }
+        .setup-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 18px;
+            align-items: flex-end;
+        }
+        .setup-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1 1 160px;
+        }
+        .setup-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #5a3a3a;
+        }
+        .setup-group input,
+        .setup-group select {
+            padding: 8px 12px;
+            border-radius: 12px;
+            border: 1px solid #dcccc;
+            background: #fff;
+            font-size: 15px;
+            outline: none;
+            transition: 0.15s;
+        }
+        .setup-group input:focus,
+        .setup-group select:focus {
+            border-color: #8a3a3a;
+            box-shadow: 0 0 0 3px rgba(138, 58, 58, 0.15);
+        }
+        .setup-group select {
+            cursor: pointer;
+        }
+        .setup-actions {
+            display: flex;
+            gap: 10px;
+            flex: 1 1 100%;
+            margin-top: 6px;
+        }
+        .setup-actions button {
+            padding: 9px 24px;
+            border: none;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.15s;
+            background: #5a1a1a;
+            color: #fff;
+        }
+        .setup-actions button:hover {
+            background: #4a0f0f;
+            transform: scale(0.97);
+        }
+        .setup-actions button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ---------- SCOREBOARD ---------- */
+        .scoreboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 16px 0 18px;
+        }
+        .team-score {
+            background: #faf6f6;
+            border-radius: 18px;
+            padding: 16px 18px;
+            border: 1px solid #ece2e2;
+            transition: 0.2s;
+        }
+        .team-score.active {
+            border-color: #8a3a3a;
+            background: #f8f0f0;
+            box-shadow: inset 0 0 0 1px #8a3a3a44;
+        }
+        .team-score .team-name {
+            font-size: 17px;
+            font-weight: 700;
+            color: #3a1a1a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .team-score .team-name .badge {
+            font-size: 12px;
+            font-weight: 600;
+            background: #e4d0d0;
+            padding: 2px 12px;
+            border-radius: 40px;
+            color: #4a1a1a;
+        }
+        .team-score .score-main {
+            font-size: 40px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: #2a0a0a;
+            margin: 2px 0;
+        }
+        .team-score .score-main small {
+            font-size: 22px;
+            font-weight: 600;
+            color: #6a3a3a;
+        }
+        .team-score .overs-info {
+            font-size: 15px;
+            color: #5a3a3a;
+            font-weight: 500;
+        }
+        .team-score .defenders-info {
+            margin-top: 10px;
+            font-size: 14px;
+            border-top: 1px solid #ece2e2;
+            padding-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .team-score .defenders-info .defender {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .team-score .defenders-info .defender .name {
+            font-weight: 600;
+            color: #3a1a1a;
+        }
+        .team-score .defenders-info .defender .status {
+            font-weight: 600;
+            color: #0a3a0a;
+        }
+        .team-score .defenders-info .defender.out {
+            color: #9a4a4a;
+            text-decoration: line-through;
+        }
+        .team-score .defenders-info .defender.out .name {
+            color: #9a4a4a;
+        }
+        .team-score .bowler-info {
+            margin-top: 8px;
+            font-size: 14px;
+            color: #5a3a3a;
+            border-top: 1px solid #ece2e2;
+            padding-top: 8px;
+        }
+        .team-score .bowler-info strong {
+            color: #3a1a1a;
+        }
+
+        /* ---------- QUICK ENTRY ---------- */
+        .entry-panel {
+            background: #fbf8f8;
+            border-radius: 20px;
+            padding: 18px 20px;
+            margin: 16px 0 14px;
+            border: 1px solid #e9dfdf;
+        }
+        .entry-panel .label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .entry-panel .label-row .over-display {
+            font-weight: 700;
+            font-size: 18px;
+            color: #3a1a1a;
+        }
+        .entry-panel .label-row .over-display small {
+            font-weight: 400;
+            font-size: 14px;
+            color: #6a4a4a;
+        }
+        .entry-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .entry-grid button {
+            padding: 12px 20px;
+            min-width: 60px;
+            border: none;
+            border-radius: 16px;
+            font-weight: 700;
+            font-size: 20px;
+            cursor: pointer;
+            transition: 0.12s;
+            background: #f4eded;
+            color: #3a1a1a;
+            flex: 1 0 auto;
+            max-width: 100px;
+        }
+        .entry-grid button:hover {
+            background: #e8dcdc;
+            transform: scale(0.95);
+        }
+        .entry-grid button:active {
+            transform: scale(0.90);
+        }
+        .entry-grid .btn-tag {
+            background: #e8d8d8;
+            color: #5a1a1a;
+        }
+        .entry-grid .btn-tag:hover {
+            background: #dcc8c8;
+        }
+        .entry-grid .btn-bonus {
+            background: #d8e0c8;
+            color: #2a5a1a;
+        }
+        .entry-grid .btn-bonus:hover {
+            background: #c8d8b8;
+        }
+        .entry-grid .btn-extra {
+            background: #f5edd0;
+            color: #6a5a2a;
+        }
+        .entry-grid .btn-extra:hover {
+            background: #ede3c0;
+        }
+        .entry-grid .btn-end-innings {
+            background: #d0e0e8;
+            color: #1a4a5a;
+            font-size: 16px;
+        }
+        .entry-grid .btn-end-innings:hover {
+            background: #c0d4de;
+        }
+        .entry-grid .btn-undo {
+            background: #e8e8f0;
+            color: #3a3a5a;
+        }
+        .entry-grid .btn-undo:hover {
+            background: #d8d8e8;
+        }
+        .entry-grid .btn-reset-defenders {
+            background: #f0e0d0;
+            color: #6a3a1a;
+        }
+
+        /* ---------- INNINGS HISTORY ---------- */
+        .history-section {
+            margin: 14px 0 10px;
+        }
+        .history-section h4 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #4a2a2a;
+            margin-bottom: 8px;
+        }
+        .history-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 14px;
+            font-size: 14px;
+            color: #4a2a2a;
+            background: #fbf8f8;
+            padding: 10px 14px;
+            border-radius: 14px;
+            border: 1px solid #e9dfdf;
+            min-height: 40px;
+        }
+        .history-list .history-item {
+            background: #f4eded;
+            padding: 2px 12px;
+            border-radius: 30px;
+            font-weight: 500;
+        }
+
+        /* ---------- EMPTY STATE ---------- */
+        .empty-state {
+            text-align: center;
+            padding: 30px 10px;
+            color: #7a5a5a;
+        }
+        .empty-state .icon {
+            font-size: 48px;
+            margin-bottom: 8px;
+        }
+        .empty-state p {
+            font-size: 16px;
+        }
+
+        /* ---------- RESPONSIVE ---------- */
+        @media (max-width: 680px) {
+            .app {
+                padding: 16px 12px;
+                border-radius: 20px;
+            }
+            .scoreboard {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            .team-score .score-main {
+                font-size: 32px;
+            }
+            .entry-grid button {
+                font-size: 16px;
+                padding: 10px 14px;
+                min-width: 50px;
+                max-width: 80px;
+            }
+            .header h1 {
+                font-size: 20px;
+            }
+            .setup-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+        @media (max-width: 420px) {
+            .entry-grid button {
+                font-size: 14px;
+                padding: 8px 10px;
+                min-width: 40px;
+                max-width: 60px;
+            }
+            .team-score .score-main {
+                font-size: 28px;
+            }
+        }
+
+        /* ---------- TOAST ---------- */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: #3a1a1a;
+            color: #fff;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 15px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.20);
+            opacity: 0;
+            transition: 0.35s;
+            pointer-events: none;
+            z-index: 999;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ---------- FLOATING TOUR BUTTON ---------- */
+        #tourBtn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: #5a1a1a;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            font-size: 24px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #tourBtn:hover {
+            transform: scale(1.05);
+            background: #4a0f0f;
+        }
+        #tourBtn:active {
+            transform: scale(0.95);
+        }
+        @media (max-width: 480px) {
+            #tourBtn {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+                top: 12px;
+                right: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- FLOATING TOUR BUTTON -->
+    <button id="tourBtn" aria-label="Take a tour of the app">?</button>
+
+    <div class="app" id="app">
+        <!-- HEADER -->
+        <div class="header">
+            <h1><span>🏃</span> Kho‑Kho Scorekeeper</h1>
+            <div class="header-actions">
+                <button onclick="exportResults()">📤 Export</button>
+                <button class="btn-danger" onclick="resetMatch()">🔄 Reset</button>
+            </div>
+        </div>
+
+        <!-- SETUP PANEL -->
+        <div class="setup-panel" id="setupPanel">
+            <h3>⚙️ Match Setup</h3>
+            <div class="setup-row">
+                <div class="setup-group">
+                    <label>Team 1</label>
+                    <input type="text" id="team1Name" placeholder="e.g. India" value="India" />
+                </div>
+                <div class="setup-group">
+                    <label>Team 2</label>
+                    <input type="text" id="team2Name" placeholder="e.g. Australia" value="Australia" />
+                </div>
+                <div class="setup-group">
+                    <label>Toss Winner</label>
+                    <select id="tossWinner">
+                        <option value="team1">Team 1</option>
+                        <option value="team2">Team 2</option>
+                    </select>
+                </div>
+                <div class="setup-group">
+                    <label>Elect to</label>
+                    <select id="tossChoice">
+                        <option value="chase">Chase</option>
+                        <option value="defend">Defend</option>
+                    </select>
+                </div>
+                <div class="setup-group">
+                    <label>Defenders per innings</label>
+                    <input type="number" id="defendersCount" value="9" min="1" max="20" />
+                </div>
+                <div class="setup-actions">
+                    <button id="startMatchBtn" onclick="startMatch()">▶️ Start Match</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCOREBOARD -->
+        <div class="scoreboard" id="scoreboard">
+            <div class="team-score" id="team1Score">
+                <div class="team-name"><span id="t1Name">Team 1</span><span class="badge" id="t1Badge">Chasing</span></div>
+                <div class="score-main"><span id="t1Points">0</span><small> pts</small></div>
+                <div class="overs-info">Defenders out: <span id="t1Outs">0</span> / <span id="t1TotalDef">9</span></div>
+                <div class="defenders-info" id="t1Defenders"></div>
+                <div class="bowler-info" id="t1Status">Status: —</div>
+            </div>
+            <div class="team-score" id="team2Score">
+                <div class="team-name"><span id="t2Name">Team 2</span><span class="badge" id="t2Badge">Defending</span></div>
+                <div class="score-main"><span id="t2Points">0</span><small> pts</small></div>
+                <div class="overs-info">Defenders out: <span id="t2Outs">0</span> / <span id="t2TotalDef">9</span></div>
+                <div class="defenders-info" id="t2Defenders"></div>
+                <div class="bowler-info" id="t2Status">Status: —</div>
+            </div>
+        </div>
+
+        <!-- QUICK ENTRY -->
+        <div class="entry-panel" id="entryPanel">
+            <div class="label-row">
+                <span class="over-display" id="inningsDisplay">Innings 1 · <span id="chasingTeamLabel">Team 1</span> chasing</span>
+                <span style="font-weight:500;color:#5a3a3a;" id="actionResultDisplay">⏳ awaiting action</span>
+            </div>
+            <div class="entry-grid">
+                <button class="btn-tag" onclick="recordTag()">🏷️ Tag</button>
+                <button class="btn-bonus" onclick="recordBonus()">⭐ Bonus</button>
+                <button class="btn-end-innings" onclick="endInnings()">⏭ End Innings</button>
+                <button class="btn-undo" onclick="undoLast()">↩ Undo</button>
+            </div>
+        </div>
+
+        <!-- INNINGS HISTORY -->
+        <div class="history-section" id="historySection">
+            <h4>📌 Scoring History</h4>
+            <div class="history-list" id="historyList">
+                <span style="color:#7a5a5a;">—</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"></div>
+
+    <!-- intro.js library -->
+    <script src="https://cdn.jsdelivr.net/npm/intro.js@7.2.0/intro.min.js"></script>
+    <script>
+        // ============================================================
+        // DATA MODEL
+        // ============================================================
+        let match = null;
+        let history = [];
+
+        function defaultMatch() {
+            return {
+                team1: { name: 'Team 1', points: 0, outs: 0, defenders: [], totalDefenders: 9 },
+                team2: { name: 'Team 2', points: 0, outs: 0, defenders: [], totalDefenders: 9 },
+                chasing: 'team1',
+                defending: 'team2',
+                status: 'setup', // setup | ongoing | completed
+                inning: 1, // 1 or 2
+                maxInnings: 2,
+                defenderCount: 9,
+                events: [], // history of events
+                lastAction: null,
+                toss: { winner: 'team1', choice: 'chase' },
+            };
+        }
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        function init() {
+            const saved = localStorage.getItem('khokhoMatchData');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    if (parsed.team1 && parsed.team2 && parsed.status) {
+                        match = parsed;
+                        // ensure defenders arrays
+                        ['team1', 'team2'].forEach(t => {
+                            if (!match[t].defenders) match[t].defenders = [];
+                            if (match[t].totalDefenders === undefined) match[t].totalDefenders = match.defenderCount ||
+                                9;
+                        });
+                        if (!match.events) match.events = [];
+                        if (!match.toss) match.toss = { winner: 'team1', choice: 'chase' };
+                        if (match.inning === undefined) match.inning = 1;
+                        if (match.maxInnings === undefined) match.maxInnings = 2;
+                        if (match.defenderCount === undefined) match.defenderCount = 9;
+                        renderAll();
+                        return;
+                    }
+                } catch (_) { /* ignore */ }
+            }
+            // fresh default
+            match = defaultMatch();
+            // set default names from inputs
+            const t1 = document.getElementById('team1Name').value || 'India';
+            const t2 = document.getElementById('team2Name').value || 'Australia';
+            match.team1.name = t1;
+            match.team2.name = t2;
+            match.defenderCount = parseInt(document.getElementById('defendersCount').value) || 9;
+            match.team1.totalDefenders = match.defenderCount;
+            match.team2.totalDefenders = match.defenderCount;
+            // fill defenders with generic names
+            for (let i = 1; i <= match.defenderCount; i++) {
+                match.team1.defenders.push({ name: `Def ${i}`, out: false });
+                match.team2.defenders.push({ name: `Def ${i}`, out: false });
+            }
+            match.status = 'setup';
+            saveState();
+            renderAll();
+        }
+
+        // ============================================================
+        // STATE PERSISTENCE
+        // ============================================================
+        function saveState() {
+            try {
+                localStorage.setItem('khokhoMatchData', JSON.stringify(match));
+            } catch (_) { /* ignore */ }
+        }
+
+        // ============================================================
+        // TOAST
+        // ============================================================
+        let toastTimer = null;
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+        }
+
+        // ============================================================
+        // MATCH SETUP / START
+        // ============================================================
+        function startMatch() {
+            const t1 = document.getElementById('team1Name').value.trim() || 'Team 1';
+            const t2 = document.getElementById('team2Name').value.trim() || 'Team 2';
+            const tossWinner = document.getElementById('tossWinner').value;
+            const tossChoice = document.getElementById('tossChoice').value;
+            const defCount = parseInt(document.getElementById('defendersCount').value) || 9;
+
+            match = defaultMatch();
+            match.team1.name = t1;
+            match.team2.name = t2;
+            match.defenderCount = defCount;
+            match.team1.totalDefenders = defCount;
+            match.team2.totalDefenders = defCount;
+            match.toss.winner = tossWinner;
+            match.toss.choice = tossChoice;
+
+            // Fill defenders
+            for (let i = 1; i <= defCount; i++) {
+                match.team1.defenders.push({ name: `${t1} D${i}`, out: false });
+                match.team2.defenders.push({ name: `${t2} D${i}`, out: false });
+            }
+
+            // Determine chasing/defending based on toss
+            // If winner chooses chase, winner chases, loser defends.
+            // If winner chooses defend, loser chases, winner defends.
+            const winner = tossWinner === 'team1' ? 'team1' : 'team2';
+            const loser = winner === 'team1' ? 'team2' : 'team1';
+            if (tossChoice === 'chase') {
+                match.chasing = winner;
+                match.defending = loser;
+            } else {
+                match.chasing = loser;
+                match.defending = winner;
+            }
+
+            match.status = 'ongoing';
+            match.inning = 1;
+            match.events = [];
+            history = [];
+            saveState();
+            renderAll();
+            showToast(`🏃 Match started! ${match[match.chasing].name} chasing.`);
+        }
+
+        // ============================================================
+        // RECORD TAG (out)
+        // ============================================================
+        function recordTag() {
+            if (match.status !== 'ongoing') {
+                showToast('⛔ Match not started or already completed.');
+                return;
+            }
+            const chasingTeam = match[match.chasing];
+            const defendingTeam = match[match.defending];
+
+            // Find first not out defender
+            const defenderIdx = defendingTeam.defenders.findIndex(d => !d.out);
+            if (defenderIdx === -1) {
+                showToast('⚠️ All defenders are out! End this innings.');
+                return;
+            }
+
+            // Mark out
+            defendingTeam.defenders[defenderIdx].out = true;
+            defendingTeam.outs += 1;
+            chasingTeam.points += 1;
+
+            // Record event
+            const event = {
+                type: 'tag',
+                team: match.defending,
+                defender: defendingTeam.defenders[defenderIdx].name,
+                inning: match.inning,
+                points: chasingTeam.points,
+                outs: defendingTeam.outs
+            };
+            match.events.push(event);
+            history.push(event);
+
+            document.getElementById('actionResultDisplay').textContent = `🏷️ Tag! ${event.defender} out.`;
+
+            // Check if all defenders out
+            if (defendingTeam.outs >= defendingTeam.totalDefenders) {
+                showToast(`🏁 All defenders out! ${chasingTeam.name} scored ${chasingTeam.points} points.`);
+                // Auto end innings
+                endInnings();
+            } else {
+                saveState();
+                renderAll();
+            }
+        }
+
+        // ============================================================
+        // RECORD BONUS (extra point)
+        // ============================================================
+        function recordBonus() {
+            if (match.status !== 'ongoing') {
+                showToast('⛔ Match not started.');
+                return;
+            }
+            const chasingTeam = match[match.chasing];
+            chasingTeam.points += 1;
+            const event = {
+                type: 'bonus',
+                team: match.chasing,
+                inning: match.inning,
+                points: chasingTeam.points
+            };
+            match.events.push(event);
+            history.push(event);
+            document.getElementById('actionResultDisplay').textContent = '⭐ Bonus point!';
+            saveState();
+            renderAll();
+            showToast('⭐ Bonus point awarded!');
+        }
+
+        // ============================================================
+        // END INNINGS
+        // ============================================================
+        function endInnings() {
+            if (match.status !== 'ongoing') {
+                showToast('⛔ Match not active.');
+                return;
+            }
+
+            // Check if all innings completed
+            if (match.inning >= match.maxInnings) {
+                // Both innings done
+                match.status = 'completed';
+                showToast('🏁 Match completed!');
+                saveState();
+                renderAll();
+                return;
+            }
+
+            // Switch roles for next inning
+            const oldChasing = match.chasing;
+            const oldDefending = match.defending;
+            match.chasing = oldDefending;
+            match.defending = oldChasing;
+            match.inning += 1;
+
+            // Reset defenders for the new defending team (they become defending now)
+            const newDefending = match[match.defending];
+            newDefending.defenders.forEach(d => d.out = false);
+            newDefending.outs = 0;
+
+            // Also ensure the other team's defenders are reset? Actually only the defending team's defenders are used.
+            // So we reset only the defending team's defenders.
+
+            // The chasing team's points continue accumulating across innings.
+            // But we need to reset outs for the team that was defending? They are now chasing, their defenders are not used.
+            // Actually defenders are only for the defending team. So we just reset the new defending team's defenders.
+
+            // Also, we may want to reset the points of the team that was chasing? No, points are cumulative across their chasing innings.
+            // Each team gets only one chasing innings, so points are total.
+
+            // So we just reset defenders for the new defending team.
+            // The new defending team's defenders are reset.
+            // The previous defending team's defenders are now not used (they are chasing) so we can leave them.
+
+            // Record event
+            const event = {
+                type: 'innings_end',
+                inning: match.inning - 1,
+                chasing: oldChasing,
+                defending: oldDefending,
+                points: match[oldChasing].points
+            };
+            match.events.push(event);
+            history.push(event);
+
+            document.getElementById('actionResultDisplay').textContent = `⏭ Innings ${match.inning-1} ended. Now ${match[match.chasing].name} chasing.`;
+
+            saveState();
+            renderAll();
+            showToast(`⏭ Innings ${match.inning-1} complete. ${match[match.chasing].name} chasing.`);
+        }
+
+        // ============================================================
+        // UNDO
+        // ============================================================
+        function undoLast() {
+            if (history.length === 0) {
+                showToast('⚠️ Nothing to undo.');
+                return;
+            }
+            showToast('↩ Undo not fully implemented in this demo.');
+            // For production, we would reverse the last event.
+        }
+
+        // ============================================================
+        // RESET
+        // ============================================================
+        function resetMatch() {
+            if (!confirm('Reset the entire match? All data will be lost.')) return;
+            localStorage.removeItem('khokhoMatchData');
+            match = defaultMatch();
+            const t1 = document.getElementById('team1Name').value || 'Team 1';
+            const t2 = document.getElementById('team2Name').value || 'Team 2';
+            match.team1.name = t1;
+            match.team2.name = t2;
+            const defCount = parseInt(document.getElementById('defendersCount').value) || 9;
+            match.defenderCount = defCount;
+            match.team1.totalDefenders = defCount;
+            match.team2.totalDefenders = defCount;
+            match.team1.defenders = [];
+            match.team2.defenders = [];
+            for (let i = 1; i <= defCount; i++) {
+                match.team1.defenders.push({ name: `${t1} D${i}`, out: false });
+                match.team2.defenders.push({ name: `${t2} D${i}`, out: false });
+            }
+            match.status = 'setup';
+            history = [];
+            saveState();
+            renderAll();
+            showToast('🔄 Match reset.');
+        }
+
+        // ============================================================
+        // EXPORT
+        // ============================================================
+        function exportResults() {
+            if (!match || match.status === 'setup') {
+                showToast('⚠️ No match data to export.');
+                return;
+            }
+
+            const lines = [];
+            lines.push('🏃 KHO-KHO MATCH SCORECARD');
+            lines.push('============================');
+            lines.push(`Match: ${match.team1.name} vs ${match.team2.name}`);
+            lines.push(`Toss: ${match.toss.winner === 'team1' ? match.team1.name : match.team2.name} won, elected to ${match.toss.choice}`);
+            lines.push(`Status: ${match.status}`);
+            lines.push('');
+
+            lines.push(`📊 ${match.team1.name} - ${match.team1.points} points`);
+            lines.push(`📊 ${match.team2.name} - ${match.team2.points} points`);
+            lines.push('');
+
+            lines.push('📌 Innings Details:');
+            // We can reconstruct from events
+            const events = match.events;
+            let currentInning = 1;
+            let chasing = match.chasing;
+            let defending = match.defending;
+            // We'll just list all events
+            events.forEach((e, i) => {
+                if (e.type === 'innings_end') {
+                    lines.push(`  Innings ${e.inning} ended: ${match[e.chasing].name} scored ${e.points} points`);
+                } else if (e.type === 'tag') {
+                    lines.push(`  Tag: ${e.defender} out (${match[e.team].name} defending)`);
+                } else if (e.type === 'bonus') {
+                    lines.push(`  Bonus point to ${match[e.team].name}`);
+                }
+            });
+            if (events.length === 0) lines.push('  (no events)');
+            lines.push('');
+
+            lines.push('📊 Final Scores:');
+            lines.push(`  ${match.team1.name}: ${match.team1.points} pts`);
+            lines.push(`  ${match.team2.name}: ${match.team2.points} pts`);
+            lines.push('');
+            lines.push(`📅 Exported: ${new Date().toLocaleString()}`);
+            lines.push('============================');
+
+            const text = lines.join('\n');
+
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `khokho_scorecard_${new Date().toISOString().slice(0,10)}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('📤 Exported!');
+        }
+
+        // ============================================================
+        // RENDER
+        // ============================================================
+        function renderAll() {
+            if (!match) return;
+
+            const isSetup = match.status === 'setup';
+            document.getElementById('entryPanel').style.opacity = isSetup ? '0.5' : '1';
+            document.getElementById('entryPanel').style.pointerEvents = isSetup ? 'none' : 'auto';
+
+            // Team names
+            document.getElementById('t1Name').textContent = match.team1.name;
+            document.getElementById('t2Name').textContent = match.team2.name;
+
+            // Badges
+            const t1Badge = document.getElementById('t1Badge');
+            const t2Badge = document.getElementById('t2Badge');
+            if (match.status === 'setup') {
+                t1Badge.textContent = '—';
+                t2Badge.textContent = '—';
+            } else {
+                t1Badge.textContent = match.chasing === 'team1' ? 'Chasing' : 'Defending';
+                t2Badge.textContent = match.chasing === 'team2' ? 'Chasing' : 'Defending';
+                document.getElementById('team1Score').classList.toggle('active', match.chasing === 'team1');
+                document.getElementById('team2Score').classList.toggle('active', match.chasing === 'team2');
+            }
+
+            // Points and Outs
+            document.getElementById('t1Points').textContent = match.team1.points;
+            document.getElementById('t2Points').textContent = match.team2.points;
+            document.getElementById('t1Outs').textContent = match.team1.outs;
+            document.getElementById('t2Outs').textContent = match.team2.outs;
+            document.getElementById('t1TotalDef').textContent = match.team1.totalDefenders;
+            document.getElementById('t2TotalDef').textContent = match.team2.totalDefenders;
+
+            // Defenders lists
+            renderDefenders('team1');
+            renderDefenders('team2');
+
+            // Status
+            const chasingName = match[match.chasing] ? match[match.chasing].name : '—';
+            const defendingName = match[match.defending] ? match[match.defending].name : '—';
+            document.getElementById('t1Status').innerHTML = `<strong>Status:</strong> ${match.chasing === 'team1' ? 'Chasing' : 'Defending'}`;
+            document.getElementById('t2Status').innerHTML = `<strong>Status:</strong> ${match.chasing === 'team2' ? 'Chasing' : 'Defending'}`;
+
+            // Innings display
+            document.getElementById('inningsDisplay').innerHTML =
+                `Innings ${match.inning} · <span id="chasingTeamLabel">${chasingName}</span> chasing`;
+
+            // History
+            renderHistory();
+
+            // Setup panel visibility
+            if (match.status === 'setup') {
+                document.getElementById('setupPanel').style.display = 'block';
+            } else {
+                document.getElementById('setupPanel').style.display = 'none';
+            }
+
+            // Start button
+            const startBtn = document.getElementById('startMatchBtn');
+            if (match.status === 'setup') {
+                startBtn.textContent = '▶️ Start Match';
+                startBtn.disabled = false;
+            } else {
+                startBtn.textContent = '✅ Match Ongoing';
+                startBtn.disabled = true;
+            }
+        }
+
+        function renderDefenders(teamKey) {
+            const team = match[teamKey];
+            const container = document.getElementById(teamKey === 'team1' ? 't1Defenders' : 't2Defenders');
+            if (!team || !team.defenders || team.defenders.length === 0) {
+                container.innerHTML = '<span style="color:#7a5a5a;">No defenders</span>';
+                return;
+            }
+            let html = '';
+            team.defenders.forEach((d, idx) => {
+                const out = d.out ? 'out' : '';
+                const status = d.out ? '❌' : '✅';
+                html += `<div class="defender ${out}">
+                    <span class="name">${d.name}</span>
+                    <span class="status">${status}</span>
+                </div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            if (!match.events || match.events.length === 0) {
+                list.innerHTML = '<span style="color:#7a5a5a;">—</span>';
+                return;
+            }
+            let html = '';
+            match.events.forEach((e, i) => {
+                let label = '';
+                if (e.type === 'tag') {
+                    label = `🏷️ ${e.defender} out (${match[e.team].name})`;
+                } else if (e.type === 'bonus') {
+                    label = `⭐ Bonus (${match[e.team].name})`;
+                } else if (e.type === 'innings_end') {
+                    label = `⏭ Innings ${e.inning} ended - ${match[e.chasing].name} scored ${e.points}`;
+                }
+                html += `<span class="history-item">${i+1}. ${label}</span>`;
+            });
+            list.innerHTML = html;
+        }
+
+        // ============================================================
+        // TOUR
+        // ============================================================
+        function startTour() {
+            if (typeof introJs === 'undefined') {
+                showToast('⚠️ Tour library not loaded.');
+                return;
+            }
+            const steps = [{
+                element: '#setupPanel',
+                title: '⚙️ Match Setup',
+                intro: 'Enter team names, choose toss winner and decision, set defenders per innings, then click "Start Match".'
+            }, {
+                element: '#scoreboard',
+                title: '📊 Live Scoreboard',
+                intro: 'Shows points, defenders out, and current status of both teams. The chasing team is highlighted.'
+            }, {
+                element: '#entryPanel',
+                title: '⚡ Quick Entry',
+                intro: 'Click "Tag" to record a defender out (adds 1 point to chasing team). "Bonus" adds an extra point. "End Innings" switches roles after all defenders are out or manually.'
+            }, {
+                element: '#historySection',
+                title: '📌 Scoring History',
+                intro: 'A chronological list of all tags, bonuses, and innings changes.'
+            }, {
+                element: '.header-actions',
+                title: '📤 Export & 🔄 Reset',
+                intro: 'Export a full text scorecard, or reset the match to start over.'
+            }];
+            introJs()
+                .setOptions({
+                    steps: steps,
+                    showProgress: true,
+                    showBullets: false,
+                    exitOnOverlayClick: false,
+                    nextLabel: 'Next →',
+                    prevLabel: '← Back',
+                    doneLabel: 'Done 🏃'
+                })
+                .start();
+        }
+
+        // ============================================================
+        // AUTO-SAVE & BOOT
+        // ============================================================
+        window.addEventListener('beforeunload', () => saveState());
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set default values from inputs
+            const defCount = document.getElementById('defendersCount').value;
+            // init will use them
+            init();
+            if (match && match.status === 'ongoing') {
+                renderAll();
+            }
+            document.getElementById('tourBtn').addEventListener('click', startTour);
+        });
+    </script>
+</body>
+</html>
