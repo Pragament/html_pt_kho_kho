@@ -15,6 +15,7 @@ A lightweight, client‑side web application for scoring Kho‑Kho matches in re
 - **Persistent storage** – all data is automatically saved to `localStorage`; you can close the browser and resume later.
 - **Export results** – download a plain‑text scorecard summary as a `.txt` file.
 - **Interactive tour** – floating “?” button launches an intro.js walkthrough explaining the interface.
+
 - **Responsive** – works on desktop, tablet, and mobile devices.
 - **No server or database required** – runs entirely in the browser.
 
@@ -72,6 +73,7 @@ This is a single‑page application with no dependencies. To run it:
 - **localStorage** – persistent data storage
 - **intro.js** – for the interactive tour (loaded via CDN)
 
+
 ### File Structure
 ```
 index.html          # Complete application (HTML + CSS + JS)
@@ -113,6 +115,7 @@ match = {
 | `saveState()` | Serializes `match` to `localStorage`. |
 | `exportResults()` | Generates a text scorecard and triggers a download. |
 | `startTour()` | Launches the intro.js walkthrough. |
+
 
 ### Extending the App
 - **Add more innings** – increase `maxInnings` and adjust logic accordingly.
